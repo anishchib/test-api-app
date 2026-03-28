@@ -17,7 +17,7 @@ class StudentController extends Controller
                 'message' => 'No students found'
             ];
 
-            return response()->json($data, 404);
+           // return response()->json($data, $data['status']);
         }
 
         $data = [
@@ -26,7 +26,7 @@ class StudentController extends Controller
             'message' => 'Students data retrieved successfully',
         ];
 
-        return response()->json($data, 200);
+        return response()->json($data, $data['status']);
     }
 
 
@@ -62,16 +62,17 @@ class StudentController extends Controller
                 'student' => $student,
             ];
 
-            return response()->json($data, 201);
+           return response()->json($data, 201);
         } catch (\Exception $e) {
             $data = [
                 'status' => 500,
                 'message' => 'An error occurred while creating the student',
             ];
 
-            return response()->json($data, 500);
+            return response()->json($data, $data['status']);
 
         }
+       // return response()->json($data, $data['status']);
     } 
 
 
@@ -94,4 +95,54 @@ class StudentController extends Controller
 
         return response()->json($data, $data['status']);
     }
+
+public function edit($id){
+        $student = Students::find($id);
+        if($student){
+            $data = [
+                'status' => 200,
+                'student' => $student,
+                'message' => 'Student data retrieved successfully',
+            ];
+        } else {
+            $data = [
+                'status' => 404,
+                'message' => 'Student not found',
+            ];
+        }
+
+        return response()->json($data, $data['status']);
+    }
+
+    //update method to update a student by id
+    public function update(Request $request, $id){
+        $student = Students::find($id);
+        if(!$student){
+            $data = [
+                'status' => 404,
+                'message' => 'Student not found',
+            ];
+
+            return response()->json($data, $data['status']);
+        }
+            try{
+               
+
+               $student->update($request->all());
+                $data = [
+                    'status' => 200,
+                    'message' => 'Student updated successfully',
+                    'student' => $student,
+                ];
+
+                return response()->json($data, $data['status']);
+            } catch (\Exception $e) {
+                $data = [
+                    'status' => 500,
+                    'message' => 'An error occurred while updating the student',
+                ];
+
+                return response()->json($data, $data['status']);
+            }
+        }
 }
